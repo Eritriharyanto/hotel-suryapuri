@@ -1,0 +1,33 @@
+# Menjalankan SELURUH proyek (backend + frontend) lokal dengan Docker, tanpa domain/HTTPS.
+# Untuk demo, dosen/penguji, atau tim. Bukan untuk production (lihat docker-compose.prod.yml).
+#
+#   docker compose -f docker-compose.local.yml up -d --build
+#
+# File ini memuat docker-compose.yml (db, redis, web, worker, beat) lalu menambahkan frontend.
+# Nama project tetap "hotell", jadi database (volume hotell_pgdata) yang sama dipakai.
+include:
+  - docker-compose.yml
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Alamat API dibuka dari BROWSER, jadi harus localhost (bukan nama service "web").
+        NEXT_PUBLIC_API_URL: http://localhost:8000/api
+        NEXT_PUBLIC_HOTEL_NAME: ${NEXT_PUBLIC_HOTEL_NAME:-Hotel Suryaputri}
+        NEXT_PUBLIC_PAYMENT_MODE: ${NEXT_PUBLIC_PAYMENT_MODE:-}
+        NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: ${NEXT_PUBLIC_MIDTRANS_CLIENT_KEY:-}
+        NEXT_PUBLIC_MIDTRANS_ENV: ${NEXT_PUBLIC_MIDTRANS_ENV:-sandbox}
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_GOOGLE_REDIRECT_URI: ${NEXT_PUBLIC_GOOGLE_REDIRECT_URI:-http://localhost:3000/auth/google/callback}
+        NEXT_PUBLIC_HOTEL_TAGLINE: ${NEXT_PUBLIC_HOTEL_TAGLINE:-}
+        NEXT_PUBLIC_HOTEL_ABOUT: ${NEXT_PUBLIC_HOTEL_ABOUT:-}
+        NEXT_PUBLIC_HOTEL_ADDRESS: ${NEXT_PUBLIC_HOTEL_ADDRESS:-}
+        NEXT_PUBLIC_HOTEL_PHONE: ${NEXT_PUBLIC_HOTEL_PHONE:-}
+        NEXT_PUBLIC_HOTEL_EMAIL: ${NEXT_PUBLIC_HOTEL_EMAIL:-}
+        NEXT_PUBLIC_WHATSAPP: ${NEXT_PUBLIC_WHATSAPP:-}
+        NEXT_PUBLIC_MAP_QUERY: ${NEXT_PUBLIC_MAP_QUERY:-Hotel Suryaputri Yogyakarta}
+        NEXT_PUBLIC_LANDMARKS: ${NEXT_PUBLIC_LANDMARKS:-}
+    ports: ["3000:3000"]
+    depends_on: [web]

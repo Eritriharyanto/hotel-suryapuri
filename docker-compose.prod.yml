@@ -1,0 +1,97 @@
+# PRODUCTION (satu server). Pakai:  cp .env.production.example .env.production  (isi!)
+#   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+# Postgres & Redis TIDAK dibuka ke luar. Hanya Caddy (80/443) yang terbuka.
+x-backend: &backend
+  build: {context: ./backend, dockerfile: Dockerfile.prod}
+  env_file: .env.production
+  environment: &backend-env
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+    DEBUG: "False"
+    DATABASE_URL: postgres://hotel:${POSTGRES_PASSWORD}@db:5432/hotel
+    REDIS_URL: redis://redis:6379/0
+    ALLOWED_HOSTS: ${DOMAIN}
+    CSRF_TRUSTED_ORIGINS: https://${DOMAIN}
+    CORS_ALLOWED_ORIGINS: https://${DOMAIN}
+    FRONTEND_URL: https://${DOMAIN}
+    IMAGE_PUBLIC_BASE_URL: https://${DOMAIN}/media
+    NUM_PROXIES: "1"
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_DB: hotel, POSTGRES_USER: hotel, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U hotel -d hotel"], interval: 5s, retries: 10}
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redisdata:/data"]
+    restart: unless-stopped
+
+  migrate:
+    <<: *backend
+    command: sh -c "python manage.py migrate --noinput && python manage.py seed_hotel_rooms && python manage.py collectstatic --noinput"
+    restart: "no"
+    volumes: ["static:/app/staticfiles"]
+    depends_on: {db: {condition: service_healthy}}
+
+  web:
+    <<: *backend
+    volumes: ["media:/app/media"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys,urllib.request as u; r=u.Request('http://127.0.0.1:8000/health/',headers={'Host':os.environ['ALLOWED_HOSTS'],'X-Forwarded-Proto':'https'}); sys.exit(0 if u.urlopen(r).status==200 else 1)"]
+      interval: 15s
+      retries: 5
+
+  worker:
+    <<: *backend
+    command: celery -A config worker -l info --concurrency 2
+    volumes: ["media:/app/media"]
+    depends_on: {migrate: {condition: service_completed_successfully}, redis: {condition: service_started}}
+
+  # TEPAT SATU instance beat. Jangan di-scale.
+  beat:
+    <<: *backend
+    command: celery -A config beat -l info
+    depends_on: {migrate: {condition: service_completed_successfully}, redis: {condition: service_started}}
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: https://${DOMAIN}/api
+        NEXT_PUBLIC_HOTEL_NAME: Hotel Suryaputri
+        NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: ${MIDTRANS_CLIENT_KEY:-}
+        NEXT_PUBLIC_MIDTRANS_ENV: ${MIDTRANS_ENV:-sandbox}
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_GOOGLE_REDIRECT_URI: https://${DOMAIN}/auth/google/callback
+        NEXT_PUBLIC_HOTEL_TAGLINE: ${HOTEL_TAGLINE:-}
+        NEXT_PUBLIC_HOTEL_ABOUT: ${HOTEL_ABOUT:-}
+        NEXT_PUBLIC_HOTEL_ADDRESS: ${HOTEL_ADDRESS:-}
+        NEXT_PUBLIC_HOTEL_PHONE: ${HOTEL_PHONE:-}
+        NEXT_PUBLIC_HOTEL_EMAIL: ${HOTEL_EMAIL:-}
+        NEXT_PUBLIC_WHATSAPP: ${WHATSAPP:-}
+        NEXT_PUBLIC_MAP_QUERY: ${MAP_QUERY:-}
+        NEXT_PUBLIC_LANDMARKS: ${LANDMARKS:-}
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment: {DOMAIN: "${DOMAIN}"}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - media:/srv/media:ro
+      - static:/srv/static:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, frontend]
+    restart: unless-stopped
+
+volumes: {pgdata: {}, redisdata: {}, media: {}, static: {}, caddy_data: {}, caddy_config: {}}

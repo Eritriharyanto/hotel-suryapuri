@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@import "@fontsource-variable/cormorant/wght.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
+
+@theme {
+  --color-ink: #1d2352;
+  --color-ink-deep: #111a42;
+  --color-saffron: #e0a63a;
+  --color-saffron-deep: #94690f;
+  --color-paper: #faf6ee;
+  --color-surface: #ffffff;
+  --color-mist: #e8dfcf;
+  --color-slate: #5c5766;
+  --color-soga: #33201a;
+  --color-ok: #1b6e4c;
+  --color-ok-soft: #dcefe6;
+  --color-danger: #b0343a;
+  --color-danger-soft: #f8e1e2;
+  --color-warn-soft: #fbefd0;
+
+  --font-display: "Cormorant Variable", Georgia, "Times New Roman", serif;
+  --font-body: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html { background: var(--color-paper); color: var(--color-ink); }
+body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: 0; line-height: 1.1; font-weight: 700; font-variant-numeric: lining-nums; }
+.font-display { font-variant-numeric: lining-nums; }
+a { text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--color-saffron); outline-offset: 2px; border-radius: 4px; }
+::selection { background: var(--color-saffron); color: var(--color-ink-deep); }
+
+/* Fasad hotel di hero: satu momen animasi saat halaman dibuka. */
+.window { background: color-mix(in oklab, var(--color-ink) 70%, black); transition: background 600ms, box-shadow 600ms; }
+.window[data-lit="true"] {
+  background: var(--color-saffron);
+  box-shadow: 0 0 22px 2px color-mix(in oklab, var(--color-saffron) 55%, transparent);
+  animation: switch-on 700ms both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes switch-on { from { background: color-mix(in oklab, var(--color-ink) 70%, black); box-shadow: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+
+/* Placeholder foto kamar (belum ada foto): pola jendela dari CSS */
+.room-art {
+  background-color: var(--color-ink);
+  background-image:
+    linear-gradient(var(--color-ink) 0 0),
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(255,255,255,.06) 22px 24px),
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(255,255,255,.06) 22px 24px);
+  background-blend-mode: normal;
+}
+
+/* Motif kawung (batik Yogyakarta) untuk pembatas dan latar footer: garis tipis, dekoratif saja. */
+.batik {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='none' stroke='%23e0a63a' stroke-opacity='.22' stroke-width='1'%3E%3Cellipse cx='22' cy='11' rx='6' ry='11'/%3E%3Cellipse cx='22' cy='33' rx='6' ry='11'/%3E%3Cellipse cx='11' cy='22' rx='11' ry='6'/%3E%3Cellipse cx='33' cy='22' rx='11' ry='6'/%3E%3C/g%3E%3C/svg%3E");
+}
