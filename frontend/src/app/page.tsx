@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Ornament, SectionTitle } from "@/components/Ornament";
+import { useState } from "react";
+import { ArrowRight, SectionTitle } from "@/components/Ornament";
 import { PhotoCarousel } from "@/components/PhotoCarousel";
 import { RoomCarousel } from "@/components/RoomCarousel";
 import { SearchBar } from "@/components/SearchBar";
@@ -13,22 +14,105 @@ import type { GalleryImage, Paginated, PublicReview, ReviewSummary, RoomType } f
 
 function HeroText() {
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] pb-24 pt-10 sm:pb-28">
-      <Container>
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.3em] text-saffron">Yogyakarta</p>
-        <h1 className="max-w-[16ch] text-[clamp(2.8rem,8vw,5.5rem)] text-white">{config.hotelName}</h1>
-        <p className="mt-3 max-w-[42ch] text-lg text-white/90 sm:text-xl">{site.tagline}.</p>
-      </Container>
+    <div>
+      <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-saffron">Hotel nyaman di Yogyakarta</p>
+      <h1 className="max-w-[12ch] text-[clamp(2.6rem,7vw,4.6rem)] font-medium leading-[1.05] text-white">
+        Stay Smart in <em className="font-medium text-saffron">Yogyakarta</em>
+      </h1>
+      <p className="mt-4 max-w-[34ch] text-base text-white/90 sm:text-lg">Penginapan modern dengan harga terjangkau, lokasi strategis di pusat kota Yogyakarta.</p>
+      <Link href="/rooms" className="mt-7 inline-flex items-center gap-2 rounded-full bg-saffron px-6 py-3 font-semibold text-ink-deep hover:bg-[#f0c677]">
+        Reservasi Sekarang<ArrowRight />
+      </Link>
     </div>
   );
 }
 
-/** Dipakai selama foto belum diunggah admin: langit fajar dari CSS, bukan foto palsu. */
-function DawnFallback() {
+/** Latar hero kosong (belum ada foto): blok hijau tua dengan motif tipis. Foto datang dari galeri admin. */
+function EmptyHeroBackground() {
+  return <div aria-hidden className="batik absolute inset-0 bg-[radial-gradient(ellipse_at_70%_20%,#1a5a54,transparent_60%),linear-gradient(160deg,#0d3b37,#082825)]" />;
+}
+
+function Hero({ slides, loading }: { slides: GalleryImage[]; loading: boolean }) {
   return (
-    <section aria-label="Hotel Suryaputri" className="relative isolate h-[70vh] min-h-[28rem] overflow-hidden bg-[linear-gradient(to_top,#f0b03a_0%,#e07a3a_18%,#5a3f7a_55%,#111a42_100%)]">
-      <div aria-hidden className="absolute bottom-[14%] left-1/2 h-40 w-40 -translate-x-1/2 rounded-full bg-[#ffe7a8] opacity-90 blur-[2px]" />
-      <HeroText />
+    <section aria-label={config.hotelName} className="relative isolate overflow-hidden bg-ink-deep">
+      <div className="absolute inset-0 -z-10">
+        {!loading && slides.length > 0 ? <PhotoCarousel slides={slides} className="h-full" /> : <EmptyHeroBackground />}
+      </div>
+      <Container className="pointer-events-none grid gap-8 pb-40 pt-32 lg:min-h-[44rem] lg:grid-cols-[1fr_19.5rem] lg:items-center lg:gap-16 lg:pb-44">
+        <div className="pointer-events-auto"><HeroText /></div>
+        <div className="pointer-events-auto lg:self-start lg:pt-6"><SearchBar variant="card" submitLabel="Cek Ketersediaan" /></div>
+      </Container>
+      <svg aria-hidden viewBox="0 0 1440 90" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-[-1px] z-10 h-14 w-full text-paper sm:h-20">
+        <path d="M0 90C360 24 1080 24 1440 90V90H0Z" fill="currentColor" />
+      </svg>
+    </section>
+  );
+}
+
+const FEATURES: { title: string; icon: React.ReactNode }[] = [
+  { title: "Kamar Bersih dan Nyaman", icon: <><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5" /><circle cx="7.5" cy="11" r="1.8" /></> },
+  { title: "Lokasi Strategis di pusat kota", icon: <><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></> },
+  { title: "Pelayanan 24 Jam", icon: <><path d="M4 14v-2a8 8 0 0116 0v2" /><rect x="3" y="13" width="4" height="6" rx="1.5" /><rect x="17" y="13" width="4" height="6" rx="1.5" /><path d="M19 19c0 1.500-2 2-5 2" /></> },
+  { title: "Harga Terjangkau", icon: <><path d="M7 11v9H4v-9zM7 11l4-7c1.6 0 2.5 1.2 2 3l-.7 3H19a2 2 0 012 2.3l-1 6A2 2 0 0118 20H7" /></> },
+];
+
+function Why() {
+  return (
+    <section id="tentang" aria-labelledby="mengapa" className="relative scroll-mt-20 overflow-hidden pb-16 pt-2">
+      <div aria-hidden className="batik-strong pointer-events-none absolute bottom-0 left-0 hidden h-32 w-48 [mask-image:radial-gradient(circle_at_bottom_left,black,transparent_70%)] md:block" />
+      <div aria-hidden className="batik-strong pointer-events-none absolute bottom-0 right-0 hidden h-32 w-48 [mask-image:radial-gradient(circle_at_bottom_right,black,transparent_70%)] md:block" />
+      <Container className="relative">
+        <div className="mx-auto flex max-w-3xl items-center gap-5">
+          <span aria-hidden className="h-px flex-1 bg-saffron/70" />
+          <h2 id="mengapa" className="text-center text-2xl sm:text-3xl">Mengapa Memilih Kami?</h2>
+          <span aria-hidden className="h-px flex-1 bg-saffron/70" />
+        </div>
+        {site.about && <p className="mx-auto mt-4 max-w-[62ch] text-center text-sm leading-relaxed text-slate">{site.about}</p>}
+        <ul className="mx-auto mt-8 grid max-w-4xl gap-6 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-saffron/40">
+          {FEATURES.map((f) => (
+            <li key={f.title} className="flex items-center gap-4 px-2 sm:flex-col sm:gap-3 sm:px-4 sm:text-center">
+              <svg aria-hidden viewBox="0 0 24 24" className="h-9 w-9 shrink-0 text-ink" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{f.icon}</svg>
+              <span className="max-w-[16ch] text-sm font-medium leading-snug">{f.title}</span>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
+  );
+}
+
+function Destinations() {
+  const list = site.landmarks.slice(0, 5);
+  if (list.length === 0) return null;
+  return (
+    <section id="destinasi" aria-labelledby="destinasi-h" className="scroll-mt-20 pt-20">
+      <Container>
+        <SectionTitle id="destinasi-h" kicker="Destinasi Jogja" action={{ href: "#lokasi", label: "Lihat Lokasi" }}>Jelajahi Destinasi Ikonik Yogyakarta</SectionTitle>
+        <ul className="-mx-5 flex scroll-pl-5 snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden" aria-label="Destinasi wisata">
+          {list.map((d) => (
+            <li key={d.name} className="w-[62%] shrink-0 snap-start sm:w-auto">
+              <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.name} Yogyakarta`)}`} target="_blank" rel="noopener noreferrer"
+                className="group relative block aspect-[3/4] overflow-hidden rounded-xl bg-ink shadow-[0_6px_24px_-12px_rgba(8,40,37,.4)]">
+                {d.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={d.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                ) : (
+                  <span aria-hidden className="batik absolute inset-0 bg-[linear-gradient(160deg,#17504a,#0a2e2b)]" />
+                )}
+                <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 to-transparent" />
+                <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 text-white">
+                  <span>
+                    <span className="block text-sm font-semibold leading-tight">{d.name}</span>
+                    {d.distance && <span className="block text-xs text-white/80">{d.distance}</span>}
+                  </span>
+                  <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-saffron text-ink-deep"><ArrowRight className="h-3.5 w-3.5" /></span>
+                </span>
+                <span className="sr-only"> (buka di Google Maps)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Container>
     </section>
   );
 }
@@ -45,58 +129,66 @@ function Stars({ value }: { value: number }) {
   );
 }
 
+function RoundArrow({ dir, onClick, className = "" }: { dir: "l" | "r"; onClick: () => void; className?: string }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={dir === "l" ? "Ulasan sebelumnya" : "Ulasan berikutnya"}
+      className={`h-11 w-11 shrink-0 place-items-center rounded-full bg-saffron/30 text-ink hover:bg-saffron ${className}`}>
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={dir === "l" ? "M19 12H5M11 6l-6 6 6 6" : "M5 12h14M13 6l6 6-6 6"} /></svg>
+    </button>
+  );
+}
+
 function Reviews() {
   const list = useResource<Paginated<PublicReview>>("/reviews/", { page_size: 10 });
   const summary = useResource<ReviewSummary>("/reviews/summary/");
   const reviews = list.data?.results ?? [];
+  const [i, setI] = useState(0);
   if (!list.loading && reviews.length === 0) return null;
+  const n = reviews.length;
+  const go = (d: 1 | -1) => setI((cur) => (cur + d + n) % n);
+  const r = reviews[Math.min(i, Math.max(n - 1, 0))];
   return (
-    <section className="pt-24" aria-labelledby="ulasan">
+    <section className="pt-20" aria-labelledby="ulasan">
       <Container>
-        <SectionTitle id="ulasan" kicker="Ulasan">Kata tamu kami</SectionTitle>
-        <div className="mb-8 flex flex-wrap items-end justify-center gap-4">
-          {summary.data?.average != null && (
-            <p className="flex items-center gap-2 text-slate">
-              <span className="font-display text-3xl font-bold text-ink">{summary.data.average.toFixed(1)}</span>
-              <Stars value={Math.round(summary.data.average)} />
-              <span>dari {summary.data.count} ulasan</span>
-            </p>
-          )}
-        </div>
-      </Container>
-      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-[max(1rem,calc((100vw-72rem)/2))] pb-4 [scrollbar-width:thin]" tabIndex={0} aria-label="Ulasan tamu, geser untuk membaca lainnya">
-        {reviews.map((r) => (
-          <figure key={r.id} className="w-[min(85vw,22rem)] shrink-0 snap-start border border-mist bg-white p-5">
-            <Stars value={r.rating} />
-            <blockquote className="mt-3 text-ink">{r.comment || "Tamu tidak menulis komentar."}</blockquote>
-            <figcaption className="mt-4 text-sm text-slate">{r.reviewer}</figcaption>
-          </figure>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function Block({ title, kicker, children, image, flip, cta }: {
-  title: string; kicker: string; children: React.ReactNode; image?: GalleryImage; flip?: boolean; cta?: React.ReactNode;
-}) {
-  return (
-    <div className="grid overflow-hidden bg-white ring-1 ring-mist md:grid-cols-2">
-      <div className={`relative min-h-64 md:min-h-[26rem] ${flip ? "md:order-2" : ""}`}>
-        {image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={image.image_url} alt={image.alt_text || image.title || title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-        ) : (
-          <div aria-hidden className="batik absolute inset-0 bg-[linear-gradient(135deg,#1d2352,#33201a)]" />
+        <SectionTitle id="ulasan" kicker="Testimoni">Apa Kata Tamu Kami?</SectionTitle>
+        {summary.data?.average != null && (
+          <p className="-mt-3 mb-6 flex flex-wrap items-center gap-2 text-sm text-slate">
+            <span className="font-display text-2xl font-semibold text-ink">{summary.data.average.toFixed(1)}</span>
+            <Stars value={Math.round(summary.data.average)} />
+            <span>dari {summary.data.count} ulasan</span>
+          </p>
         )}
-      </div>
-      <div className="flex flex-col justify-center gap-4 p-8 text-center sm:p-12 md:text-left">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-saffron-deep">{kicker}</p>
-        <h3 className="text-3xl sm:text-4xl">{title}</h3>
-        <div className="space-y-3 text-slate">{children}</div>
-        {cta}
-      </div>
-    </div>
+        {r && (
+          <>
+            <div className="flex items-center gap-3 sm:gap-5">
+              <RoundArrow dir="l" onClick={() => go(-1)} className="hidden sm:grid" />
+              <figure aria-live="polite" className="flex min-w-0 flex-1 items-center gap-4 rounded-xl bg-white p-4 shadow-[0_6px_24px_-12px_rgba(8,40,37,.25)] ring-1 ring-mist sm:gap-6 sm:p-6">
+                <span aria-hidden className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-saffron/30 font-display text-2xl text-ink sm:h-24 sm:w-24 sm:text-4xl">{r.reviewer.slice(0, 1).toUpperCase()}</span>
+                <div className="min-w-0">
+                  <Stars value={r.rating} />
+                  <blockquote className="mt-2 text-sm text-ink sm:text-base">{r.comment || "Tamu tidak menulis komentar."}</blockquote>
+                  <figcaption className="mt-3 text-sm"><span className="font-semibold">{r.reviewer}</span>{r.stay_month && <span className="block text-slate">Menginap {r.stay_month}</span>}</figcaption>
+                </div>
+              </figure>
+              <RoundArrow dir="r" onClick={() => go(1)} className="hidden sm:grid" />
+            </div>
+            {n > 1 && (
+              <div className="mt-5 flex items-center justify-center gap-4">
+                <RoundArrow dir="l" onClick={() => go(-1)} className="grid h-9 w-9 sm:hidden" />
+                <div className="flex gap-2" role="tablist" aria-label="Pilih ulasan">
+                  {reviews.map((x, k) => (
+                    <button key={x.id} type="button" role="tab" aria-selected={k === i} aria-label={`Ulasan ${k + 1}`} onClick={() => setI(k)} className="grid h-6 place-items-center px-0.5">
+                      <span className={`block h-2 w-2 rounded-full ${k === i ? "bg-saffron" : "bg-ink/20"}`} />
+                    </button>
+                  ))}
+                </div>
+                <RoundArrow dir="r" onClick={() => go(1)} className="grid h-9 w-9 sm:hidden" />
+              </div>
+            )}
+          </>
+        )}
+      </Container>
+    </section>
   );
 }
 
@@ -105,91 +197,36 @@ export default function Home() {
   const gallery = useResource<GalleryImage[]>("/gallery/");
   const slides = gallery.data ?? [];
   const roomList = rooms.data?.results ?? [];
-  const facilities = [...new Map(roomList.flatMap((r) => r.facilities).map((f) => [f.name, f])).values()].slice(0, 8);
   const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.mapQuery)}&output=embed`;
   return (
     <>
-      {gallery.loading ? (
-        <div className="h-[62vh] min-h-[26rem] bg-ink-deep" aria-hidden />
-      ) : slides.length > 0 ? (
-        <PhotoCarousel slides={slides} className="h-[68vh] min-h-[28rem] max-h-[46rem]"><HeroText /></PhotoCarousel>
-      ) : (
-        <DawnFallback />
-      )}
+      <Hero slides={slides} loading={gallery.loading} />
+      <Why />
 
-      <Container className="relative z-10 -mt-14">
-        <SearchBar />
-      </Container>
-
-      <section aria-labelledby="umum" className="pt-24">
+      <section aria-labelledby="kamar" className="pt-10">
         <Container>
-          <SectionTitle id="umum" kicker="Selamat datang">Gambaran umum</SectionTitle>
-          <div className="grid items-start gap-12 lg:grid-cols-[1.2fr_1fr]">
-            <div className="space-y-6">
-              <p className="max-w-[62ch] text-lg leading-relaxed text-slate">{site.about}</p>
-              <Link href="/rooms" className="inline-block border border-ink px-6 py-3 text-sm font-semibold uppercase tracking-wider transition hover:bg-ink hover:text-white">Jelajahi kamar kami</Link>
-            </div>
-            {facilities.length > 0 && (
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-6" aria-label="Fasilitas kamar">
-                {facilities.map((f) => (
-                  <li key={f.name} className="flex items-center gap-3">
-                    <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-saffron text-saffron-deep">
-                      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                    </span>
-                    <span className="text-sm font-medium">{f.name}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </Container>
-      </section>
-
-      <section aria-labelledby="kamar" className="pt-24">
-        <Container>
-          <SectionTitle id="kamar" kicker="Menginap">Kamar &amp; Suite</SectionTitle>
+          <SectionTitle id="kamar" kicker="Kamar Pilihan" action={{ href: "/rooms", label: "Lihat Semua Kamar" }}>Temukan Kamar Terbaik untuk Anda</SectionTitle>
           {rooms.loading && <div className="flex justify-center py-12 text-slate"><Spinner /></div>}
           {rooms.error && <Notice tone="error" title="Daftar kamar belum bisa dimuat">{rooms.error.message}</Notice>}
           {roomList.length > 0 && <RoomCarousel rooms={roomList} />}
           {rooms.data && roomList.length === 0 && <Notice>Belum ada kamar yang dipublikasikan.</Notice>}
-          <p className="mt-6 text-center"><Link href="/rooms" className="border border-ink px-6 py-3 text-sm font-semibold uppercase tracking-wider transition hover:bg-ink hover:text-white">Lihat semua kamar</Link></p>
         </Container>
       </section>
 
-      <section aria-label="Yogyakarta dan cara memesan" className="space-y-8 pt-24">
-        <Container className="space-y-8">
-          <Block kicker="Budaya &amp; wisata" title="Mulai hari di jantung Yogyakarta" image={slides[1]}
-            cta={<Link href="#lokasi" className="self-center border border-ink px-5 py-2.5 text-sm font-semibold uppercase tracking-wider hover:bg-ink hover:text-white md:self-start">Lihat lokasi</Link>}>
-            <p>Dari keraton dan Taman Sari hingga Malioboro, kuliner gudeg, dan toko batik, Yogyakarta mudah dijelajah dari penginapan yang nyaman.</p>
-            <p>Sarapan, jadwal wisata, dan kebutuhan transportasi bisa ditanyakan langsung ke resepsionis kami.</p>
-          </Block>
-          <Block flip kicker="Pesan langsung" title="Pesan, bayar, dan terima konfirmasi" image={slides[2]}
-            cta={<Link href="/rooms" className="self-center bg-saffron px-5 py-2.5 text-sm font-semibold uppercase tracking-wider text-ink-deep hover:bg-[#f0b848] md:self-start">Cek ketersediaan</Link>}>
-            <p>Hanya kamar yang benar-benar kosong yang ditampilkan, dan harga akhir sudah termasuk pajak dan layanan.</p>
-            <p>Bayar lewat QRIS, e-wallet, kartu, atau transfer bank. Begitu pembayaran terverifikasi, reservasi langsung terkonfirmasi dan Anda mendapat notifikasi serta email.</p>
-          </Block>
-        </Container>
-      </section>
-
+      <Destinations />
       <Reviews />
 
-      <section id="lokasi" aria-labelledby="lokasi-h" className="scroll-mt-24 pt-24">
+      <section id="lokasi" aria-labelledby="lokasi-h" className="scroll-mt-20 pt-20">
         <Container>
-          <SectionTitle id="lokasi-h" kicker="Lokasi">Aksesibilitas</SectionTitle>
-          <div className="grid gap-8 lg:grid-cols-2">
-            <div>
-              {site.address && <p className="mb-4 text-lg">{site.address}</p>}
-              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-saffron-deep">Sekitar Yogyakarta</p>
-              <ul className="divide-y divide-mist border-y border-mist">
-                {site.landmarks.map((l) => (
-                  <li key={l.name} className="flex items-center justify-between gap-4 py-3">
-                    <span className="flex items-center gap-3"><span aria-hidden className="h-2 w-2 rotate-45 bg-saffron" />{l.name}</span>
-                    {l.distance && <span className="text-sm text-slate">{l.distance}</span>}
-                  </li>
-                ))}
-              </ul>
+          <SectionTitle id="lokasi-h" kicker="Lokasi">Temukan Kami di Yogyakarta</SectionTitle>
+          <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
+            <div className="self-start rounded-xl bg-white p-6 ring-1 ring-mist">
+              <p className="font-display text-xl font-semibold">{config.hotelName}</p>
+              <p className="mt-2 text-slate">{site.address || "Yogyakarta, Daerah Istimewa Yogyakarta"}</p>
+              <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.mapQuery)}`} target="_blank" rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-saffron-deep underline underline-offset-4 hover:text-ink">Buka di Google Maps<ArrowRight className="h-3.5 w-3.5" /></a>
             </div>
-            <div className="min-h-72 overflow-hidden ring-1 ring-mist">
+            <div className="min-h-72 overflow-hidden rounded-xl ring-1 ring-mist">
               <iframe title={`Peta lokasi ${config.hotelName}`} src={mapSrc} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-full min-h-72 w-full border-0" />
             </div>
           </div>

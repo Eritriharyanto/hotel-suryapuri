@@ -53,14 +53,14 @@ export function NotificationBell() {
   return (
     <div ref={box} className="relative">
       <button onClick={() => void toggle()} aria-label={count ? `Notifikasi, ${count} belum dibaca` : "Notifikasi"} aria-expanded={open}
-        className="relative grid h-10 w-10 place-items-center rounded-md ring-1 ring-inset ring-mist hover:bg-white">
+        className="relative grid h-10 w-10 place-items-center rounded-full ring-1 ring-inset ring-white/30 hover:bg-white/10">
         <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z" /><path d="M10 20a2 2 0 0 0 4 0" />
         </svg>
         {count > 0 && <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-saffron px-1 text-xs font-bold text-ink-deep">{count > 9 ? "9+" : count}</span>}
       </button>
       {open && (
-        <div className="fixed inset-x-3 top-[4.25rem] z-50 rounded-md bg-white shadow-xl ring-1 ring-mist sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96">
+        <div className="fixed inset-x-3 top-[4.25rem] z-50 rounded-xl bg-white text-ink shadow-xl ring-1 ring-mist sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96">
           <div className="flex items-center justify-between border-b border-mist px-4 py-3">
             <p className="font-display text-lg font-bold">Notifikasi</p>
             {count > 0 && <button onClick={() => void readAll()} className="text-sm font-semibold underline">Tandai semua dibaca</button>}

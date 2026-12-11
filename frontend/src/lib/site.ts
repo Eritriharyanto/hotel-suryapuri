@@ -4,10 +4,10 @@
  */
 const env = (v: string | undefined, d = "") => (v && v.trim() ? v.trim() : d);
 
-function landmarks(raw: string): { name: string; distance?: string }[] {
+function landmarks(raw: string): { name: string; distance?: string; image?: string }[] {
   return raw.split(",").map((s) => s.trim()).filter(Boolean).map((s) => {
-    const [name, distance] = s.split("|").map((x) => x.trim());
-    return { name, distance: distance || undefined };
+    const [name, distance, image] = s.split("|").map((x) => x.trim());
+    return { name, distance: distance || undefined, image: image || undefined };
   });
 }
 
@@ -22,9 +22,12 @@ export const site = {
   email: env(process.env.NEXT_PUBLIC_HOTEL_EMAIL, ""),
   whatsapp: env(process.env.NEXT_PUBLIC_WHATSAPP, "").replace(/\D/g, ""), // 628xxxxxxxxxx
   mapQuery: env(process.env.NEXT_PUBLIC_MAP_QUERY, "Hotel Suryaputri Yogyakarta"),
-  // Format "Nama|jarak, Nama|jarak". Tanpa jarak = hanya nama (jarak tidak ditebak).
+  // Format "Nama|jarak|gambar, Nama|jarak|gambar". Jarak dan gambar boleh kosong, contoh: "Malioboro||/destinasi/malioboro.jpg".
+  // Gambar = path file di folder public/ (kosong = kotak kosong, siap diisi).
   landmarks: landmarks(env(
     process.env.NEXT_PUBLIC_LANDMARKS,
     "Tugu Yogyakarta, Jalan Malioboro, Keraton Yogyakarta, Taman Sari, Stasiun Tugu, Candi Prambanan",
   )),
+  // Isi URL akun media sosial hotel. Ikon hanya tampil bila URL diisi.
+  social: { instagram: "", facebook: "", youtube: "", tiktok: "" },
 };

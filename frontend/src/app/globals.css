@@ -1,24 +1,25 @@
 @import "tailwindcss";
-@import "@fontsource-variable/cormorant/wght.css";
+@import "@fontsource-variable/playfair-display/wght.css";
+@import "@fontsource-variable/playfair-display/wght-italic.css";
 @import "@fontsource-variable/instrument-sans/wght.css";
 
 @theme {
-  --color-ink: #1d2352;
-  --color-ink-deep: #111a42;
-  --color-saffron: #e0a63a;
-  --color-saffron-deep: #94690f;
-  --color-paper: #faf6ee;
+  --color-ink: #0f3f3b;
+  --color-ink-deep: #082825;
+  --color-saffron: #e4b45c;
+  --color-saffron-deep: #8a6217;
+  --color-paper: #fbf8f1;
   --color-surface: #ffffff;
-  --color-mist: #e8dfcf;
-  --color-slate: #5c5766;
-  --color-soga: #33201a;
+  --color-mist: #e9e1cf;
+  --color-slate: #5a6663;
+  --color-soga: #0d3b37;
   --color-ok: #1b6e4c;
   --color-ok-soft: #dcefe6;
   --color-danger: #b0343a;
   --color-danger-soft: #f8e1e2;
   --color-warn-soft: #fbefd0;
 
-  --font-display: "Cormorant Variable", Georgia, "Times New Roman", serif;
+  --font-display: "Playfair Display Variable", Georgia, "Times New Roman", serif;
   --font-body: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -32,7 +33,7 @@ body {
   display: flex;
   flex-direction: column;
 }
-h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: 0; line-height: 1.1; font-weight: 700; font-variant-numeric: lining-nums; }
+h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: 0; line-height: 1.1; font-weight: 600; font-variant-numeric: lining-nums; }
 .font-display { font-variant-numeric: lining-nums; }
 a { text-underline-offset: 3px; }
 :focus-visible { outline: 3px solid var(--color-saffron); outline-offset: 2px; border-radius: 4px; }
@@ -52,17 +53,18 @@ a { text-underline-offset: 3px; }
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
 
-/* Placeholder foto kamar (belum ada foto): pola jendela dari CSS */
+/* Slot foto kosong: nanti diganti foto asli. Hanya blok warna + pola tipis, tanpa foto palsu. */
 .room-art {
-  background-color: var(--color-ink);
-  background-image:
-    linear-gradient(var(--color-ink) 0 0),
-    repeating-linear-gradient(90deg, transparent 0 22px, rgba(255,255,255,.06) 22px 24px),
-    repeating-linear-gradient(0deg, transparent 0 22px, rgba(255,255,255,.06) 22px 24px);
-  background-blend-mode: normal;
+  background-color: #dfe9e4;
+  background-image: linear-gradient(135deg, rgba(15,63,59,.10), rgba(228,180,92,.18));
 }
 
 /* Motif kawung (batik Yogyakarta) untuk pembatas dan latar footer: garis tipis, dekoratif saja. */
 .batik {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='none' stroke='%23e0a63a' stroke-opacity='.22' stroke-width='1'%3E%3Cellipse cx='22' cy='11' rx='6' ry='11'/%3E%3Cellipse cx='22' cy='33' rx='6' ry='11'/%3E%3Cellipse cx='11' cy='22' rx='11' ry='6'/%3E%3Cellipse cx='33' cy='22' rx='11' ry='6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Versi lebih tegas untuk ornamen sudut di latar terang. */
+.batik-strong {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='none' stroke='%23c9963a' stroke-opacity='.55' stroke-width='1'%3E%3Cellipse cx='22' cy='11' rx='6' ry='11'/%3E%3Cellipse cx='22' cy='33' rx='6' ry='11'/%3E%3Cellipse cx='11' cy='22' rx='11' ry='6'/%3E%3Cellipse cx='33' cy='22' rx='11' ry='6'/%3E%3C/g%3E%3C/svg%3E");
 }

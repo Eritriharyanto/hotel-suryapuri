@@ -12,8 +12,7 @@ export function RoomArt({ room, className = "" }: { room: RoomType; className?: 
   // Belum ada foto: placeholder bergaya fasad. Dekoratif, nama kamar tetap ada sebagai teks di halaman.
   return (
     <div role="img" aria-label={`Foto ${room.name} belum tersedia`} className={`room-art relative grid place-items-center overflow-hidden ${className}`}>
-      <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-saffron/30 to-transparent" />
-      <span aria-hidden className="font-display text-6xl font-bold text-white/90">{room.name.slice(0, 1)}</span>
+      <svg aria-hidden viewBox="0 0 24 24" className="h-9 w-9 text-ink/25" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" /></svg>
     </div>
   );
 }

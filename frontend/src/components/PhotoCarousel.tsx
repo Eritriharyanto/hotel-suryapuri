@@ -98,20 +98,12 @@ export function PhotoCarousel({ slides, autoplayMs = 6500, className = "", child
         ))}
       </div>
 
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(10,15,45,.82),rgba(10,15,45,.15)_45%,rgba(10,15,45,.35))]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(6,30,28,.78),rgba(6,30,28,.35)_55%,rgba(6,30,28,.25)),linear-gradient(to_top,rgba(6,30,28,.5),transparent_40%)]" />
       {children}
 
       {count > 1 && (
         <>
-          <button type="button" onClick={() => goTo(index - 1)} aria-label="Foto sebelumnya"
-            className="absolute left-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow transition hover:bg-white sm:grid">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 5l-7 7 7 7" /></svg>
-          </button>
-          <button type="button" onClick={() => goTo(index + 1)} aria-label="Foto berikutnya"
-            className="absolute right-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow transition hover:bg-white sm:grid">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 5l7 7-7 7" /></svg>
-          </button>
-          <div className="absolute bottom-[4.5rem] right-4 flex items-center gap-1.5 sm:right-8" role="tablist" aria-label="Pilih foto">
+          <div className="absolute bottom-20 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 sm:bottom-24" role="tablist" aria-label="Pilih foto">
             {slides.map((s, i) => (
               <button key={s.id} type="button" role="tab" aria-selected={i === index} aria-label={`Foto ${i + 1}`} onClick={() => goTo(i)}
                 className="grid h-6 place-items-center px-0.5">
